@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Visor QR - Boletas</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Visor de QR - Boletas</h1>
+
+      <label for="qrToken">QR Token:</label>
+      <input id="qrToken" placeholder="pega el qr_token aquí" />
+      <button id="fetchBtn">Mostrar boleta</button>
+
+      <section id="result" class="hidden">
+        <h2>Boleta</h2>
+        <div id="info"></div>
+        <div id="qrContainer">
+          <img id="qrImage" alt="QR" />
+        </div>
+        <a id="waLink" target="_blank" rel="noopener">Abrir WhatsApp</a>
+      </section>
+
+      <hr />
+      <h2>Listado de boletas</h2>
+      <button id="listBtn">Listar boletas</button>
+      <div id="list" class="list"></div>
+
+      <p class="hint">También puedes abrir <code>/</code> desde el servidor para usar esta página.</p>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Estudiante {
+  id            Int       @id @default(autoincrement())
+  nombre        String    @db.VarChar(200)
+  registro      String    @unique @db.VarChar(20)
+  telefono      String?   @db.VarChar(20)
+  creadoEn      DateTime  @default(now()) @map("creado_en")
+  actualizadoEn DateTime  @default(now()) @updatedAt @map("actualizado_en")
+
+  boletas Boleta[]
+
+  @@map("estudiantes")
+}
+
+model Materia {
+  id       Int      @id @default(autoincrement())
+  nombre   String   @db.VarChar(150)
+  nivel    Int      @default(1)
+  creadoEn DateTime @default(now()) @map("creado_en")
+
+  materiasGrupos MateriaGrupo[]
+
+  @@map("materias")
+}
+
+model Grupo {
+  id       Int      @id @default(autoincrement())
+  sigla    String   @unique @db.VarChar(10)
+  creadoEn DateTime @default(now()) @map("creado_en")
+
+  materiasGrupos MateriaGrupo[]
+
+  @@map("grupos")
+}
+
+model MateriaGrupo {
+  id        Int      @id @default(autoincrement())
+  materiaId Int      @map("materia_id")
+  grupoId   Int      @map("grupo_id")
+  horario   String?  @db.VarChar(100)
+  creadoEn  DateTime @default(now()) @map("creado_en")
+
+  materia Materia @relation(fields: [materiaId], references: [id], onDelete: Cascade)
+  grupo   Grupo   @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+
+  boletasGrupos BoletaGrupo[]
+
+  @@unique([materiaId, grupoId])
+  @@map("materias_grupos")
+}
+
+model Periodo {
+  id         Int      @id @default(autoincrement())
+  nombre     String   @db.VarChar(50)
+  fechaDesde DateTime @map("fecha_desde") @db.Date
+  fechaHasta DateTime @map("fecha_hasta") @db.Date
+  creadoEn   DateTime @default(now()) @map("creado_en")
+
+  boletas Boleta[]
+
+  @@map("periodos")
+}
+
+model Boleta {
+  id            Int      @id @default(autoincrement())
+  estudianteId  Int      @map("estudiante_id")
+  periodoId     Int      @map("periodo_id")
+  estado        String   @default("activo") @db.VarChar(20)
+  fechaRegistro DateTime @default(now()) @map("fecha_registro")
+  qrToken       String   @unique @map("qr_token") @db.VarChar(64)
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @default(now()) @updatedAt @map("actualizado_en")
+
+  estudiante    Estudiante    @relation(fields: [estudianteId], references: [id], onDelete: Cascade)
+  periodo       Periodo       @relation(fields: [periodoId], references: [id], onDelete: Cascade)
+  boletasGrupos BoletaGrupo[]
+
+  @@map("boletas")
+}
+
+model BoletaGrupo {
+  boletaId       Int      @map("boleta_id")
+  materiaGrupoId Int      @map("materia_grupo_id")
+  creadoEn       DateTime @default(now()) @map("creado_en")
+
+  boleta       Boleta       @relation(fields: [boletaId], references: [id], onDelete: Cascade)
+  materiaGrupo MateriaGrupo @relation(fields: [materiaGrupoId], references: [id], onDelete: Cascade)
+
+  @@id([boletaId, materiaGrupoId])
+  @@map("boletas_grupos")
+}
