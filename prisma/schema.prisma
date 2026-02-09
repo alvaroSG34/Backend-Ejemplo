@@ -26,6 +26,7 @@ model Estudiante {
 model Materia {
   id       Int      @id @default(autoincrement())
   nombre   String   @db.VarChar(150)
+  codigo   String?  @db.VarChar(20)
   nivel    Int      @default(1)
   creadoEn DateTime @default(now()) @map("creado_en")
 

@@ -24,6 +24,7 @@ export declare class BoletasController {
                     nombre: string;
                     creadoEn: Date;
                     id: number;
+                    codigo: string | null;
                     nivel: number;
                 };
             } & {
@@ -55,27 +56,12 @@ export declare class BoletasController {
         estudianteId: number;
         periodoId: number;
     }>;
-    findAll(): Promise<({
-        periodo: {
-            nombre: string;
-        };
-        estudiante: {
-            nombre: string;
-            registro: string;
-        };
-        _count: {
-            boletasGrupos: number;
-        };
-    } & {
-        creadoEn: Date;
-        id: number;
-        actualizadoEn: Date;
-        estado: string;
-        fechaRegistro: Date;
-        qrToken: string;
-        estudianteId: number;
-        periodoId: number;
-    })[]>;
+    findAll(): Promise<{
+        Periodo: string | null;
+        Nombre: string | null;
+        Nro_registro: string | null;
+        Materias: string[];
+    }[]>;
     findAllWithQr(): Promise<{
         id: number;
         estado: string;
@@ -98,35 +84,15 @@ export declare class BoletasController {
             id: number;
             materia: string;
             nivel: number;
+            codigo: string | null;
             grupo: string;
             horario: string | null;
         }[];
     }[]>;
     findByQrToken(qrToken: string): Promise<{
-        id: number;
-        estado: string;
-        fechaRegistro: Date;
-        qrToken: string;
-        whatsappUrl: string;
-        qrCode: string;
-        estudiante: {
-            nombre: string;
-            id: number;
-            registro: string;
-            telefono: string | null;
-        };
-        periodo: {
-            nombre: string;
-            fechaDesde: Date;
-            fechaHasta: Date;
-            id: number;
-        };
-        materias: {
-            id: number;
-            materia: string;
-            nivel: number;
-            grupo: string;
-            horario: string | null;
-        }[];
+        Periodo: string | null;
+        Nombre: string | null;
+        Nro_registro: string | null;
+        Materias: string[];
     }>;
 }

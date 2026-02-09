@@ -1,3 +1,6 @@
+// Detect API base: when page is served from Live Server (port 5500)
+const API_BASE = (location.hostname === '127.0.0.1' && location.port === '5500') || location.port === '5500' ? 'http://localhost:5000' : '';
+
 const qrTokenInput = document.getElementById('qrToken');
 const fetchBtn = document.getElementById('fetchBtn');
 const result = document.getElementById('result');
@@ -13,7 +16,7 @@ fetchBtn.addEventListener('click', async () => {
   if (!token) return alert('Introduce un qr_token');
 
   try {
-    const res = await fetch(`/api/boletas/${encodeURIComponent(token)}`);
+    const res = await fetch(`${API_BASE}/api/boletas/${encodeURIComponent(token)}`);
     if (!res.ok) {
       const txt = await res.text();
       throw new Error(txt || res.statusText);
@@ -49,7 +52,7 @@ fetchBtn.addEventListener('click', async () => {
 listBtn.addEventListener('click', async () => {
   try {
     listDiv.innerHTML = 'Cargando...';
-    const res = await fetch('/api/boletas/with-qr');
+    const res = await fetch(`${API_BASE}/api/boletas/with-qr`);
     if (!res.ok) throw new Error('Error al obtener boletas');
     const items = await res.json();
     if (!items.length) {
@@ -62,8 +65,16 @@ listBtn.addEventListener('click', async () => {
         <div class="boleta-item">
           <h3>${b.estudiante.nombre} (${b.estudiante.registro}) — ${b.periodo.nombre}</h3>
           <p>Estado: ${b.estado} — Fecha: ${new Date(b.fechaRegistro).toLocaleString()}</p>
-          <img src="${b.qrCode}" width="200" height="200" alt="QR" />
-          <p><a href="${b.whatsappUrl}" target="_blank">Abrir WhatsApp</a></p>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <img src="${b.qrCode}" width="200" height="200" alt="QR" />
+            <div style="min-width:220px">
+              <strong>Grupos (materias):</strong>
+              <ul>
+                ${(b.materias || []).map(m => `<li>${(m.codigo || m.materia)} - ${m.grupo}${m.horario ? ` — ${m.horario}` : ''}</li>`).join('')}
+              </ul>
+              <p><a href="${b.whatsappUrl}" target="_blank">Abrir WhatsApp</a></p>
+            </div>
+          </div>
         </div>
       `)
       .join('');

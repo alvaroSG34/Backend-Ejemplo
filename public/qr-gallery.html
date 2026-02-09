@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Galería de QR - Boletas</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+      .card{text-align:center;padding:12px;background:#fff;border:1px solid #eee;border-radius:8px}
+      .card img{width:200px;height:200px;object-fit:contain}
+      .controls{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Galería de QR — Boletas</h1>
+
+      <div class="controls">
+        <button id="refreshBtn">Refrescar</button>
+        <label><input type="checkbox" id="autoRefresh"/> Auto-refresh (5s)</label>
+        <a href="/" style="margin-left:auto">Volver</a>
+      </div>
+
+      <div id="grid" class="grid"></div>
+      <p id="status" class="hint"></p>
+    </main>
+
+    <script src="qr-gallery.js"></script>
+  </body>
+</html>

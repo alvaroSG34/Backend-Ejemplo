@@ -93,6 +93,7 @@ export class BoletasService {
                     id: true,
                     nombre: true,
                     nivel: true,
+                    codigo: true,
                   },
                 },
                 grupo: {
@@ -115,26 +116,16 @@ export class BoletasService {
     }
 
     // Generar URL de WhatsApp y QR code
-    const whatsappUrl = this.qrService.generateWhatsAppUrl(qrToken);
-    const qrCodeBase64 = await this.qrService.generateQrCodeBase64(qrToken);
-
-    // Formatear respuesta
+    // Formatear respuesta simplificada solicitada
     return {
-      id: boleta.id,
-      estado: boleta.estado,
-      fechaRegistro: boleta.fechaRegistro,
-      qrToken: boleta.qrToken,
-      whatsappUrl,
-      qrCode: qrCodeBase64,
-      estudiante: boleta.estudiante,
-      periodo: boleta.periodo,
-      materias: boleta.boletasGrupos.map((bg) => ({
-        id: bg.materiaGrupo.id,
-        materia: bg.materiaGrupo.materia.nombre,
-        nivel: bg.materiaGrupo.materia.nivel,
-        grupo: bg.materiaGrupo.grupo.sigla,
-        horario: bg.materiaGrupo.horario,
-      })),
+      Periodo: boleta.periodo?.nombre || null,
+      Nombre: boleta.estudiante?.nombre || null,
+      Nro_registro: boleta.estudiante?.registro || null,
+      Materias: boleta.boletasGrupos.map((bg) => {
+        const codigo = bg.materiaGrupo.materia.codigo || bg.materiaGrupo.materia.nombre;
+        const grupo = bg.materiaGrupo.grupo.sigla;
+        return `${codigo}-${grupo}`;
+      }),
     };
   }
 
@@ -142,7 +133,7 @@ export class BoletasService {
    * Lista todas las boletas (para administración)
    */
   async findAll() {
-    return this.prisma.boleta.findMany({
+    const boletas = await this.prisma.boleta.findMany({
       include: {
         estudiante: {
           select: {
@@ -155,9 +146,16 @@ export class BoletasService {
             nombre: true,
           },
         },
-        _count: {
-          select: {
-            boletasGrupos: true,
+        boletasGrupos: {
+          include: {
+            materiaGrupo: {
+              include: {
+                materia: {
+                  select: { nombre: true, codigo: true },
+                },
+                grupo: { select: { sigla: true } },
+              },
+            },
           },
         },
       },
@@ -165,6 +163,18 @@ export class BoletasService {
         fechaRegistro: 'desc',
       },
     });
+
+    // Devolver solo la estructura solicitada
+    return boletas.map((b) => ({
+      Periodo: b.periodo?.nombre || null,
+      Nombre: b.estudiante?.nombre || null,
+      Nro_registro: b.estudiante?.registro || null,
+      Materias: b.boletasGrupos.map((bg) => {
+        const codigo = bg.materiaGrupo.materia.codigo || bg.materiaGrupo.materia.nombre;
+        const grupo = bg.materiaGrupo.grupo.sigla;
+        return `${codigo}-${grupo}`;
+      }),
+    }));
   }
 
   /**
@@ -202,10 +212,11 @@ export class BoletasService {
           whatsappUrl,
           estudiante: b.estudiante,
           periodo: b.periodo,
-          materias: b.boletasGrupos.map((bg) => ({
+            materias: b.boletasGrupos.map((bg) => ({
             id: bg.materiaGrupo.id,
             materia: bg.materiaGrupo.materia.nombre,
             nivel: bg.materiaGrupo.materia.nivel,
+            codigo: bg.materiaGrupo.materia.codigo || null,
             grupo: bg.materiaGrupo.grupo.sigla,
             horario: bg.materiaGrupo.horario,
           })),
