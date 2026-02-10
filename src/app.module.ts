@@ -16,9 +16,10 @@ import { join } from 'path';
     }),
     // Serve the simple frontend from / (public folder)
     ServeStaticModule.forRoot({
-      rootPath: join(__dirname, '..', 'public'),
-      serveRoot: '/',
-    }),
+  rootPath: join(process.cwd(), 'public'),
+  serveRoot: '/',
+}),
+
     PrismaModule,
     QrModule,
     BoletasModule,

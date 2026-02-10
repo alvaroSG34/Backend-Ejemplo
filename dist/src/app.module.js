@@ -27,7 +27,7 @@ exports.AppModule = AppModule = __decorate([
                 isGlobal: true,
             }),
             serve_static_1.ServeStaticModule.forRoot({
-                rootPath: (0, path_1.join)(__dirname, '..', 'public'),
+                rootPath: (0, path_1.join)(process.cwd(), 'public'),
                 serveRoot: '/',
             }),
             prisma_module_1.PrismaModule,
