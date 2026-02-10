@@ -26,20 +26,10 @@ export class BoletasController {
 
   /**
    * GET /boletas/with-qr
-   * Devuelve todas las boletas con QR en base64 y WhatsApp URL
+   * Devuelve todas las boletas con QR en base64 y WhatsApp URL encriptada
    */
   @Get('with-qr')
   findAllWithQr() {
     return this.boletasService.findAllWithQr();
-  }
-
-  /**
-   * GET /boletas/:qrToken
-   * Devuelve información detallada de la boleta dado un qr_token
-   * Incluye: estudiante, periodo, materias inscritas, QR code y WhatsApp URL
-   */
-  @Get(':qrToken')
-  findByQrToken(@Param('qrToken') qrToken: string) {
-    return this.boletasService.findByQrToken(qrToken);
   }
 }

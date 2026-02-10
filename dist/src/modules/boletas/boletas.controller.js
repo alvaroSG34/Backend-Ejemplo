@@ -30,9 +30,6 @@ let BoletasController = class BoletasController {
     findAllWithQr() {
         return this.boletasService.findAllWithQr();
     }
-    findByQrToken(qrToken) {
-        return this.boletasService.findByQrToken(qrToken);
-    }
 };
 exports.BoletasController = BoletasController;
 __decorate([
@@ -54,13 +51,6 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], BoletasController.prototype, "findAllWithQr", null);
-__decorate([
-    (0, common_1.Get)(':qrToken'),
-    __param(0, (0, common_1.Param)('qrToken')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", void 0)
-], BoletasController.prototype, "findByQrToken", null);
 exports.BoletasController = BoletasController = __decorate([
     (0, common_1.Controller)('boletas'),
     __metadata("design:paramtypes", [boletas_service_1.BoletasService])

@@ -114,13 +114,23 @@ let EstudiantesService = class EstudiantesService {
         if (!boleta) {
             throw new common_1.NotFoundException(`El estudiante ${registro} no tiene boletas registradas`);
         }
-        const whatsappUrl = this.qrService.generateWhatsAppUrl(boleta.qrToken);
-        const qrCodeBase64 = await this.qrService.generateQrCodeBase64(boleta.qrToken);
+        const boletaData = {
+            id: boleta.id.toString(),
+            Periodo: boleta.periodo?.nombre || 'N/A',
+            Nombre: boleta.estudiante?.nombre || 'ESTUDIANTE',
+            Nro_registro: boleta.estudiante?.registro || '',
+            Materias: boleta.boletasGrupos.map((bg) => {
+                const codigo = bg.materiaGrupo.materia.nombre;
+                const grupo = bg.materiaGrupo.grupo.sigla;
+                return `${codigo}-${grupo}`;
+            }),
+        };
+        const whatsappUrl = this.qrService.generateWhatsAppUrlWithBoleta(boletaData);
+        const qrCodeBase64 = await this.qrService.generateQrCodeBase64WithBoleta(boletaData);
         return {
             id: boleta.id,
             estado: boleta.estado,
             fechaRegistro: boleta.fechaRegistro,
-            qrToken: boleta.qrToken,
             whatsappUrl,
             qrCode: qrCodeBase64,
             estudiante: boleta.estudiante,

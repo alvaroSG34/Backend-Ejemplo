@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QrService } from '../qr/qr.service';
+import { BoletaData } from '../../utils/encryption';
 
 @Injectable()
 export class EstudiantesService {
@@ -130,18 +131,28 @@ export class EstudiantesService {
       );
     }
 
-    // Generar URL de WhatsApp y QR code
-    const whatsappUrl = this.qrService.generateWhatsAppUrl(boleta.qrToken);
-    const qrCodeBase64 = await this.qrService.generateQrCodeBase64(
-      boleta.qrToken,
-    );
+    // Construir objeto de boleta para encriptar
+    const boletaData: BoletaData = {
+      id: boleta.id.toString(),
+      Periodo: boleta.periodo?.nombre || 'N/A',
+      Nombre: boleta.estudiante?.nombre || 'ESTUDIANTE',
+      Nro_registro: boleta.estudiante?.registro || '',
+      Materias: boleta.boletasGrupos.map((bg) => {
+        const codigo = bg.materiaGrupo.materia.nombre;
+        const grupo = bg.materiaGrupo.grupo.sigla;
+        return `${codigo}-${grupo}`;
+      }),
+    };
+
+    // Generar URL de WhatsApp y QR code con boleta encriptada
+    const whatsappUrl = this.qrService.generateWhatsAppUrlWithBoleta(boletaData);
+    const qrCodeBase64 = await this.qrService.generateQrCodeBase64WithBoleta(boletaData);
 
     // Formatear respuesta
     return {
       id: boleta.id,
       estado: boleta.estado,
       fechaRegistro: boleta.fechaRegistro,
-      qrToken: boleta.qrToken,
       whatsappUrl,
       qrCode: qrCodeBase64,
       estudiante: boleta.estudiante,

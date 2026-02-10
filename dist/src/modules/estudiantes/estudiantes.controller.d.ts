@@ -29,7 +29,6 @@ export declare class EstudiantesController {
             actualizadoEn: Date;
             estado: string;
             fechaRegistro: Date;
-            qrToken: string;
             estudianteId: number;
             periodoId: number;
         })[];
@@ -45,7 +44,6 @@ export declare class EstudiantesController {
         id: number;
         estado: string;
         fechaRegistro: Date;
-        qrToken: string;
         whatsappUrl: string;
         qrCode: string;
         estudiante: {

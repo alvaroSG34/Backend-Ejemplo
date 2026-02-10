@@ -31,7 +31,6 @@ export declare class EstudiantesService {
             actualizadoEn: Date;
             estado: string;
             fechaRegistro: Date;
-            qrToken: string;
             estudianteId: number;
             periodoId: number;
         })[];
@@ -47,7 +46,6 @@ export declare class EstudiantesService {
         id: number;
         estado: string;
         fechaRegistro: Date;
-        qrToken: string;
         whatsappUrl: string;
         qrCode: string;
         estudiante: {

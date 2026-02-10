@@ -46,19 +46,29 @@ exports.QrService = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const QRCode = __importStar(require("qrcode"));
+const encryption_1 = require("../../utils/encryption");
 let QrService = class QrService {
     configService;
     whatsappNumber;
+    encryptionKey;
     constructor(configService) {
         this.configService = configService;
         this.whatsappNumber = this.configService.get('WHATSAPP_NUMBER', '59178123456');
+        this.encryptionKey = this.configService.get('ENCRYPTION_KEY');
+        if (!this.encryptionKey) {
+            console.warn('⚠️ ENCRYPTION_KEY not configured. QR generation will fail.');
+        }
     }
-    generateWhatsAppUrl(qrToken) {
-        const message = encodeURIComponent(`CODE: ${qrToken}`);
-        return `https://wa.me/${this.whatsappNumber}?text=${message}`;
+    generateWhatsAppUrlWithBoleta(boletaData) {
+        if (!this.encryptionKey) {
+            throw new Error('ENCRYPTION_KEY not configured');
+        }
+        const encryptedBoleta = (0, encryption_1.encryptBoleta)(boletaData, this.encryptionKey);
+        const message = `BOLETA:${encryptedBoleta}`;
+        return `https://wa.me/${this.whatsappNumber}?text=${encodeURIComponent(message)}`;
     }
-    async generateQrCodeBase64(qrToken) {
-        const whatsappUrl = this.generateWhatsAppUrl(qrToken);
+    async generateQrCodeBase64WithBoleta(boletaData) {
+        const whatsappUrl = this.generateWhatsAppUrlWithBoleta(boletaData);
         const qrCodeDataUrl = await QRCode.toDataURL(whatsappUrl, {
             errorCorrectionLevel: 'M',
             type: 'image/png',
@@ -67,8 +77,8 @@ let QrService = class QrService {
         });
         return qrCodeDataUrl;
     }
-    async generateQrCodeBuffer(qrToken) {
-        const whatsappUrl = this.generateWhatsAppUrl(qrToken);
+    async generateQrCodeBufferWithBoleta(boletaData) {
+        const whatsappUrl = this.generateWhatsAppUrlWithBoleta(boletaData);
         const qrCodeBuffer = await QRCode.toBuffer(whatsappUrl, {
             errorCorrectionLevel: 'M',
             type: 'png',

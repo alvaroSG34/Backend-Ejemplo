@@ -1,32 +1,49 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as QRCode from 'qrcode';
+import { encryptBoleta, BoletaData } from '../../utils/encryption';
 
 @Injectable()
 export class QrService {
   private readonly whatsappNumber: string;
+  private readonly encryptionKey: string | undefined;
 
   constructor(private configService: ConfigService) {
     this.whatsappNumber = this.configService.get<string>(
       'WHATSAPP_NUMBER',
       '59178123456',
     );
+    this.encryptionKey = this.configService.get<string>('ENCRYPTION_KEY');
+    
+    if (!this.encryptionKey) {
+      console.warn('⚠️ ENCRYPTION_KEY not configured. QR generation will fail.');
+    }
   }
 
   /**
-   * Genera la URL de WhatsApp con el mensaje pre-cargado
-   * Formato: https://wa.me/591XXXXXXXX?text=CODE:%20{qrToken}
+   * Genera la URL de WhatsApp con boleta encriptada
+   * Formato: https://wa.me/591XXXXXXXX?text=BOLETA:{encrypted}
    */
-  generateWhatsAppUrl(qrToken: string): string {
-    const message = encodeURIComponent(`CODE: ${qrToken}`);
-    return `https://wa.me/${this.whatsappNumber}?text=${message}`;
+  generateWhatsAppUrlWithBoleta(boletaData: BoletaData): string {
+    if (!this.encryptionKey) {
+      throw new Error('ENCRYPTION_KEY not configured');
+    }
+
+    // Encriptar boleta
+    const encryptedBoleta = encryptBoleta(boletaData, this.encryptionKey);
+    
+    // Crear mensaje con prefijo BOLETA:
+    const message = `BOLETA:${encryptedBoleta}`;
+    
+    // Generar URL de WhatsApp
+    return `https://wa.me/${this.whatsappNumber}?text=${encodeURIComponent(message)}`;
   }
 
   /**
-   * Genera el código QR como imagen base64 (PNG)
+   * Genera el código QR como imagen base64 (PNG) con boleta encriptada
    */
-  async generateQrCodeBase64(qrToken: string): Promise<string> {
-    const whatsappUrl = this.generateWhatsAppUrl(qrToken);
+  async generateQrCodeBase64WithBoleta(boletaData: BoletaData): Promise<string> {
+    const whatsappUrl = this.generateWhatsAppUrlWithBoleta(boletaData);
     const qrCodeDataUrl = await QRCode.toDataURL(whatsappUrl, {
       errorCorrectionLevel: 'M',
       type: 'image/png',
@@ -37,10 +54,10 @@ export class QrService {
   }
 
   /**
-   * Genera el código QR como buffer PNG
+   * Genera el código QR como buffer PNG con boleta encriptada
    */
-  async generateQrCodeBuffer(qrToken: string): Promise<Buffer> {
-    const whatsappUrl = this.generateWhatsAppUrl(qrToken);
+  async generateQrCodeBufferWithBoleta(boletaData: BoletaData): Promise<Buffer> {
+    const whatsappUrl = this.generateWhatsAppUrlWithBoleta(boletaData);
     const qrCodeBuffer = await QRCode.toBuffer(whatsappUrl, {
       errorCorrectionLevel: 'M',
       type: 'png',

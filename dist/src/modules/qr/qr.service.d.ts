@@ -1,9 +1,11 @@
 import { ConfigService } from '@nestjs/config';
+import { BoletaData } from '../../utils/encryption';
 export declare class QrService {
     private configService;
     private readonly whatsappNumber;
+    private readonly encryptionKey;
     constructor(configService: ConfigService);
-    generateWhatsAppUrl(qrToken: string): string;
-    generateQrCodeBase64(qrToken: string): Promise<string>;
-    generateQrCodeBuffer(qrToken: string): Promise<Buffer>;
+    generateWhatsAppUrlWithBoleta(boletaData: BoletaData): string;
+    generateQrCodeBase64WithBoleta(boletaData: BoletaData): Promise<string>;
+    generateQrCodeBufferWithBoleta(boletaData: BoletaData): Promise<Buffer>;
 }

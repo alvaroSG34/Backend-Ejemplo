@@ -13,7 +13,6 @@ exports.BoletasService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../prisma/prisma.service");
 const qr_service_1 = require("../qr/qr.service");
-const uuid_1 = require("uuid");
 let BoletasService = class BoletasService {
     prisma;
     qrService;
@@ -23,13 +22,11 @@ let BoletasService = class BoletasService {
     }
     async create(createBoletaDto) {
         const { estudianteId, periodoId, materiaGrupoIds, estado } = createBoletaDto;
-        const qrToken = (0, uuid_1.v4)();
         const boleta = await this.prisma.boleta.create({
             data: {
                 estudianteId,
                 periodoId,
                 estado: estado || 'activo',
-                qrToken,
                 boletasGrupos: {
                     create: materiaGrupoIds.map((materiaGrupoId) => ({
                         materiaGrupoId,
@@ -51,70 +48,24 @@ let BoletasService = class BoletasService {
                 },
             },
         });
-        const qrCodeBase64 = await this.qrService.generateQrCodeBase64(qrToken);
-        const whatsappUrl = this.qrService.generateWhatsAppUrl(qrToken);
-        return {
-            ...boleta,
-            qrCode: qrCodeBase64,
-            whatsappUrl,
-        };
-    }
-    async findByQrToken(qrToken) {
-        const boleta = await this.prisma.boleta.findUnique({
-            where: { qrToken },
-            include: {
-                estudiante: {
-                    select: {
-                        id: true,
-                        nombre: true,
-                        registro: true,
-                        telefono: true,
-                    },
-                },
-                periodo: {
-                    select: {
-                        id: true,
-                        nombre: true,
-                        fechaDesde: true,
-                        fechaHasta: true,
-                    },
-                },
-                boletasGrupos: {
-                    include: {
-                        materiaGrupo: {
-                            include: {
-                                materia: {
-                                    select: {
-                                        id: true,
-                                        nombre: true,
-                                        nivel: true,
-                                        codigo: true,
-                                    },
-                                },
-                                grupo: {
-                                    select: {
-                                        id: true,
-                                        sigla: true,
-                                    },
-                                },
-                            },
-                        },
-                    },
-                },
-            },
-        });
-        if (!boleta) {
-            throw new common_1.NotFoundException(`No se encontró boleta con el código QR: ${qrToken}`);
-        }
-        return {
-            Periodo: boleta.periodo?.nombre || null,
-            Nombre: boleta.estudiante?.nombre || null,
-            Nro_registro: boleta.estudiante?.registro || null,
+        const boletaData = {
+            id: boleta.id.toString(),
+            Periodo: boleta.periodo?.nombre || 'N/A',
+            Nombre: boleta.estudiante?.nombre || 'ESTUDIANTE',
+            Nro_registro: boleta.estudiante?.registro || '',
             Materias: boleta.boletasGrupos.map((bg) => {
                 const codigo = bg.materiaGrupo.materia.codigo || bg.materiaGrupo.materia.nombre;
                 const grupo = bg.materiaGrupo.grupo.sigla;
                 return `${codigo}-${grupo}`;
             }),
+        };
+        const qrCode = await this.qrService.generateQrCodeBase64WithBoleta(boletaData);
+        const whatsappUrl = this.qrService.generateWhatsAppUrlWithBoleta(boletaData);
+        return {
+            ...boletaData,
+            qrCode,
+            whatsappUrl,
+            estado: boleta.estado
         };
     }
     async findAll() {
@@ -165,25 +116,42 @@ let BoletasService = class BoletasService {
                 estudiante: {
                     select: { id: true, nombre: true, registro: true },
                 },
-                periodo: { select: { id: true, nombre: true, fechaDesde: true, fechaHasta: true } },
+                periodo: {
+                    select: { id: true, nombre: true },
+                },
                 boletasGrupos: {
                     include: {
                         materiaGrupo: {
-                            include: { materia: true, grupo: true },
+                            include: {
+                                materia: { select: { nombre: true, codigo: true, nivel: true } },
+                                grupo: { select: { sigla: true } },
+                            },
                         },
                     },
                 },
             },
-            orderBy: { fechaRegistro: 'desc' },
+            orderBy: {
+                fechaRegistro: 'desc',
+            },
         });
         const results = await Promise.all(boletas.map(async (b) => {
-            const qrCode = await this.qrService.generateQrCodeBase64(b.qrToken);
-            const whatsappUrl = this.qrService.generateWhatsAppUrl(b.qrToken);
+            const boletaData = {
+                id: b.id.toString(),
+                Periodo: b.periodo?.nombre || 'N/A',
+                Nombre: b.estudiante?.nombre || 'ESTUDIANTE',
+                Nro_registro: b.estudiante?.registro || '',
+                Materias: b.boletasGrupos.map((bg) => {
+                    const codigo = bg.materiaGrupo.materia.codigo || bg.materiaGrupo.materia.nombre;
+                    const grupo = bg.materiaGrupo.grupo.sigla;
+                    return `${codigo}-${grupo}`;
+                }),
+            };
+            const qrCode = await this.qrService.generateQrCodeBase64WithBoleta(boletaData);
+            const whatsappUrl = this.qrService.generateWhatsAppUrlWithBoleta(boletaData);
             return {
                 id: b.id,
                 estado: b.estado,
                 fechaRegistro: b.fechaRegistro,
-                qrToken: b.qrToken,
                 qrCode,
                 whatsappUrl,
                 estudiante: b.estudiante,

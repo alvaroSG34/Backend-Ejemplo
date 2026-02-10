@@ -1,7 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const client_1 = require("@prisma/client");
-const uuid_1 = require("uuid");
 const prisma = new client_1.PrismaClient();
 async function main() {
     console.log('🌱 Starting seed...\n');
@@ -218,7 +217,6 @@ async function main() {
         data: {
             estudianteId: estudiantes[0].id,
             periodoId: periodos[0].id,
-            qrToken: (0, uuid_1.v4)(),
             boletasGrupos: {
                 create: [
                     { materiaGrupoId: materiasGrupos[0].id },
@@ -232,7 +230,6 @@ async function main() {
         data: {
             estudianteId: estudiantes[0].id,
             periodoId: periodos[1].id,
-            qrToken: (0, uuid_1.v4)(),
             boletasGrupos: {
                 create: [
                     { materiaGrupoId: materiasGrupos[7].id },
@@ -245,7 +242,6 @@ async function main() {
         data: {
             estudianteId: estudiantes[0].id,
             periodoId: periodos[2].id,
-            qrToken: (0, uuid_1.v4)(),
             boletasGrupos: {
                 create: [
                     { materiaGrupoId: materiasGrupos[11].id },
@@ -258,7 +254,6 @@ async function main() {
         data: {
             estudianteId: estudiantes[1].id,
             periodoId: periodos[0].id,
-            qrToken: (0, uuid_1.v4)(),
             boletasGrupos: {
                 create: [
                     { materiaGrupoId: materiasGrupos[1].id },
@@ -272,7 +267,6 @@ async function main() {
         data: {
             estudianteId: estudiantes[1].id,
             periodoId: periodos[2].id,
-            qrToken: (0, uuid_1.v4)(),
             boletasGrupos: {
                 create: [
                     { materiaGrupoId: materiasGrupos[8].id },
@@ -286,7 +280,6 @@ async function main() {
         data: {
             estudianteId: estudiantes[2].id,
             periodoId: periodos[2].id,
-            qrToken: (0, uuid_1.v4)(),
             boletasGrupos: {
                 create: [
                     { materiaGrupoId: materiasGrupos[0].id },
@@ -300,7 +293,6 @@ async function main() {
         data: {
             estudianteId: estudiantes[3].id,
             periodoId: periodos[1].id,
-            qrToken: (0, uuid_1.v4)(),
             boletasGrupos: {
                 create: [
                     { materiaGrupoId: materiasGrupos[1].id },
@@ -318,7 +310,7 @@ async function main() {
     console.log(`Materias-Grupos: ${materiasGrupos.length}`);
     console.log(`Estudiantes: ${estudiantes.length}`);
     console.log(`Boletas: 7`);
-    console.log('\n🎫 QR Tokens generados:');
+    console.log('\n🎫 Boletas generadas:');
     const boletas = await prisma.boleta.findMany({
         include: {
             estudiante: { select: { nombre: true, registro: true } },
@@ -327,7 +319,7 @@ async function main() {
         orderBy: { id: 'asc' },
     });
     boletas.forEach((b) => {
-        console.log(`  ${b.estudiante.registro} (${b.periodo.nombre}): ${b.qrToken}`);
+        console.log(`  Boleta #${b.id} - ${b.estudiante.registro} (${b.periodo.nombre})`);
     });
     console.log('\n✨ Seed completed successfully!\n');
 }

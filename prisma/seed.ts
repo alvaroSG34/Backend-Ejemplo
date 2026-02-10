@@ -1,5 +1,4 @@
 import { PrismaClient } from '@prisma/client';
-import { v4 as uuidv4 } from 'uuid';
 
 const prisma = new PrismaClient();
 
@@ -253,7 +252,6 @@ async function main() {
     data: {
       estudianteId: estudiantes[0].id,
       periodoId: periodos[0].id, // 2024-I
-      qrToken: uuidv4(),
       boletasGrupos: {
         create: [
           { materiaGrupoId: materiasGrupos[0].id }, // Cálculo I - A
@@ -268,7 +266,6 @@ async function main() {
     data: {
       estudianteId: estudiantes[0].id,
       periodoId: periodos[1].id, // 2024-II
-      qrToken: uuidv4(),
       boletasGrupos: {
         create: [
           { materiaGrupoId: materiasGrupos[7].id }, // Cálculo II - A
@@ -282,7 +279,6 @@ async function main() {
     data: {
       estudianteId: estudiantes[0].id,
       periodoId: periodos[2].id, // 2025-I (más reciente)
-      qrToken: uuidv4(),
       boletasGrupos: {
         create: [
           { materiaGrupoId: materiasGrupos[11].id }, // Base de Datos - A
@@ -297,7 +293,6 @@ async function main() {
     data: {
       estudianteId: estudiantes[1].id,
       periodoId: periodos[0].id,
-      qrToken: uuidv4(),
       boletasGrupos: {
         create: [
           { materiaGrupoId: materiasGrupos[1].id }, // Cálculo I - B
@@ -312,7 +307,6 @@ async function main() {
     data: {
       estudianteId: estudiantes[1].id,
       periodoId: periodos[2].id, // 2025-I
-      qrToken: uuidv4(),
       boletasGrupos: {
         create: [
           { materiaGrupoId: materiasGrupos[8].id }, // Cálculo II - B
@@ -328,7 +322,6 @@ async function main() {
     data: {
       estudianteId: estudiantes[2].id,
       periodoId: periodos[2].id, // 2025-I
-      qrToken: uuidv4(),
       boletasGrupos: {
         create: [
           { materiaGrupoId: materiasGrupos[0].id }, // Cálculo I - A
@@ -344,7 +337,6 @@ async function main() {
     data: {
       estudianteId: estudiantes[3].id,
       periodoId: periodos[1].id, // 2024-II
-      qrToken: uuidv4(),
       boletasGrupos: {
         create: [
           { materiaGrupoId: materiasGrupos[1].id }, // Cálculo I - B
@@ -368,8 +360,8 @@ async function main() {
   console.log(`Estudiantes: ${estudiantes.length}`);
   console.log(`Boletas: 7`);
 
-  // Mostrar QR tokens generados
-  console.log('\n🎫 QR Tokens generados:');
+  // Mostrar boletas generadas
+  console.log('\n🎫 Boletas generadas:');
   const boletas = await prisma.boleta.findMany({
     include: {
       estudiante: { select: { nombre: true, registro: true } },
@@ -380,7 +372,7 @@ async function main() {
 
   boletas.forEach((b) => {
     console.log(
-      `  ${b.estudiante.registro} (${b.periodo.nombre}): ${b.qrToken}`,
+      `  Boleta #${b.id} - ${b.estudiante.registro} (${b.periodo.nombre})`,
     );
   });
 
